@@ -1,5 +1,5 @@
 import {makeJapanCounter} from './japan-counter.js?v=20261213tactic';
-import {selectEdition, normalizeSearch} from '../locales/editions.js?v=20261213p2';
+import {selectEdition, normalizeSearch} from '../locales/editions.js?v=20261213spain';
 const {locale, copy, graph: {types,nodes,edges,people}}=selectEdition(document.documentElement.lang);
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
@@ -78,6 +78,16 @@ function display(){
  detail.replaceChildren(el('div',n.year+' ｜ '+types[n.type],'kicker'),el('h2',n.title),el('p',n.intro,'intro'),el('p',n.text));
  if(n.id==='false-nine')detail.append(makeDiagram());
  if(n.id==='japan-mid-block')detail.append(makeJapanCounter());
+ if(n.analysis?.length){
+  const context=el('section',null,'tactic-context');
+  context.append(el('h3',n.analysisTitle));
+  for(const [heading,body] of n.analysis){
+   const paragraph=el('p');
+   paragraph.append(el('strong',heading+'。'),document.createTextNode(body));
+   context.append(paragraph);
+  }
+  detail.append(context);
+ }
  const rel=el('div',null,'related');for(const [a,b,label] of edges){if(a!==n.id&&b!==n.id)continue;const x=data.get(a===n.id?b:a);const btn=el('button',x.title);btn.type='button';btn.append(el('small',label));btn.onclick=()=>openNode(x.id,true,btn);rel.append(btn)}
  detail.append(el('h3',copy.related),rel,el('h3',copy.sources));
  const list=el('ul',null,'sources');for(const [href,label]of n.sources){const li=el('li'),a=el('a',label);a.href=href;li.append(a);list.append(li)}detail.append(list);

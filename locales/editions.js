@@ -1,6 +1,6 @@
 import copyJa from './ja.js?v=20261213p2';
 import * as barcelonaJa from '../data/barcelona.js';
-import * as japanJa from '../data/japan.js?v=20261213p2';
+import * as japanJa from '../data/japan.js?v=20261213spain';
 import {people} from '../data/people.js?v=20261213p2';
 
 const editions = new Map([

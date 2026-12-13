@@ -16,3 +16,21 @@
 .japan-counter button[aria-pressed=true]{color:#fff;background:#164435;border-color:#164435;font-weight:750}
 .japan-counter button:focus-visible{outline:3px solid #237455;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.japan-counter .counter-piece{transition:none}}
+
+/* A tactical story gives its pitch the space below the map. */
+.tactic-jump{margin:0 0 .6rem}
+@media(min-width:941px){
+ .split.has-tactic{grid-template-areas:"map details" "stage details";grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:min-content auto;align-items:start}
+ .has-tactic .map-column{grid-area:map}
+ .has-tactic .story{grid-area:details}
+ .has-tactic .tactic-stage{grid-area:stage;min-width:0}
+ .has-tactic .surface{height:clamp(280px,25vw,365px)}
+ .tactic-stage .japan-counter{margin:0;scroll-margin-top:12px}
+}
+@media(max-width:940px){
+ .split.has-tactic{grid-template-columns:1fr}
+ .has-tactic .surface{height:clamp(310px,56vw,420px)}
+}
+@media(max-width:460px){
+ .story .japan-counter{margin-inline:-10px;padding:9px}
+}

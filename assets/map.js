@@ -6,6 +6,8 @@ const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
 const svg=(tag,obj={})=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const[k,v]of Object.entries(obj))e.setAttribute(k,v);return e};
 const surface=$('surface'),scene=$('scene'), detail=$('detail'),query=$('query');
+const tacticStage=$('tactic-stage'), split=detail.closest('.split'), wideTactics=matchMedia('(min-width:941px)');
+let activeBoard=null, boardSpot=null, boardJump=null;
 const narrow=matchMedia('(max-width:760px)'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const data=new Map(nodes.map(n=>[n.id,n]));
 const norm=s=>normalizeSearch(s,locale);
@@ -83,13 +85,36 @@ function render(){
  $('clear').hidden=!query.value;
  $('node-list').replaceChildren(...visible.map(n=>{const li=el('li'),a=el('a',n.title);a.href='#node='+n.id;a.dataset.id=n.id;a.onclick=e=>{e.preventDefault();openNode(n.id,true,a)};li.append(a);return li}));
 }
+function placeTacticBoard(){
+ const move=Boolean(activeBoard)&&wideTactics.matches;
+ tacticStage.hidden=!move;
+ if(!activeBoard)return;
+ boardJump.hidden=!move;
+ if(move){
+  if(activeBoard.parentNode!==tacticStage)tacticStage.append(activeBoard);
+ }else if(activeBoard.parentNode!==detail)boardSpot.after(activeBoard);
+}
+wideTactics.addEventListener('change',placeTacticBoard);
 function display(){
- detail.querySelector('.japan-counter')?.stopCounter();
+ activeBoard?.stopCounter();
+ activeBoard?.remove();
+ activeBoard=boardSpot=boardJump=null;
+ split.classList.remove('has-tactic');
+ tacticStage.hidden=true;
  const n=data.get(selected);
  if(!n){detail.replaceChildren(el('div',copy.introLabel,'kicker'),el('h2',copy.introTitle),el('p',copy.introBody));return;}
  detail.replaceChildren(el('div',n.year+' ｜ '+types[n.type],'kicker'),el('h2',n.title),el('p',n.intro,'intro'),el('p',n.text));
- if(n.id==='japan-mid-block')detail.append(makeJapanCounter());
- else if(Object.hasOwn(boards,n.id))detail.append(makeTacticBoard(boards[n.id]));
+ activeBoard=n.id==='japan-mid-block'?makeJapanCounter():Object.hasOwn(boards,n.id)?makeTacticBoard(boards[n.id]):null;
+ if(activeBoard){
+  split.classList.add('has-tactic');
+  activeBoard.tabIndex=-1;
+  boardSpot=document.createComment('inline tactical board');
+  boardJump=el('button','動く図を見る ↓','return tactic-jump');
+  boardJump.type='button';
+  boardJump.onclick=()=>{activeBoard.focus({preventScroll:true});activeBoard.scrollIntoView({behavior:reduced.matches?'instant':'smooth',block:'start'});};
+  detail.append(boardJump,boardSpot);
+  placeTacticBoard();
+ }
  if(n.analysis?.length){
   const context=el('section',null,'tactic-context');
   context.append(el('h3',n.analysisTitle));

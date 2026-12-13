@@ -3,3 +3,16 @@
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 
 .mast{flex-wrap:wrap;gap:8px 16px}.mast nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.filters #regions{grid-column:1/-1}
+
+.japan-counter{margin:1.25rem 0;padding:clamp(10px,3vw,16px);background:#eef7ef;border:1px solid #acd1bb;border-radius:14px}
+.japan-counter h3{margin:0 0 .4rem}
+.japan-counter svg{display:block;width:100%;height:auto;background:#164435;border-radius:10px}
+.japan-counter .counter-piece{transition:transform .72s ease-in-out;transform-origin:0 0}
+.japan-counter .counter-ball{transition-duration:.55s}
+.japan-counter .counter-legend,.japan-counter .counter-caption{font-size:.8rem;color:#30473b;margin:.55rem 0}
+.japan-counter .counter-explanation{font-size:.94rem;line-height:1.55;margin:.65rem 0}
+.japan-counter .counter-actions{display:flex;flex-wrap:wrap;gap:.35rem;margin:.45rem 0}
+.japan-counter button{min-height:44px;min-width:44px;padding:.45rem .68rem;color:#143527;background:#fff;border:1px solid #6a9c80;border-radius:10px;font:inherit;font-size:.86rem;cursor:pointer}
+.japan-counter button[aria-pressed=true]{color:#fff;background:#164435;border-color:#164435;font-weight:750}
+.japan-counter button:focus-visible{outline:3px solid #237455;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.japan-counter .counter-piece{transition:none}}

@@ -1,3 +1,4 @@
+import {makeJapanCounter} from './japan-counter.js?v=20261213tactic';
 import {selectEdition, normalizeSearch} from '../locales/editions.js?v=20261213p2';
 const {locale, copy, graph: {types,nodes,edges,people}}=selectEdition(document.documentElement.lang);
 const $=id=>document.getElementById(id);
@@ -71,10 +72,12 @@ function makeDiagram(){
  add(181,119,copy.diagram.drop);add(119,38,copy.diagram.run);add(241,151,copy.diagram.direction);f.append(s,el('figcaption',copy.diagram.caption));return f;
 }
 function display(){
+ detail.querySelector('.japan-counter')?.stopCounter();
  const n=data.get(selected);
  if(!n){detail.replaceChildren(el('div',copy.introLabel,'kicker'),el('h2',copy.introTitle),el('p',copy.introBody));return;}
  detail.replaceChildren(el('div',n.year+' ｜ '+types[n.type],'kicker'),el('h2',n.title),el('p',n.intro,'intro'),el('p',n.text));
  if(n.id==='false-nine')detail.append(makeDiagram());
+ if(n.id==='japan-mid-block')detail.append(makeJapanCounter());
  const rel=el('div',null,'related');for(const [a,b,label] of edges){if(a!==n.id&&b!==n.id)continue;const x=data.get(a===n.id?b:a);const btn=el('button',x.title);btn.type='button';btn.append(el('small',label));btn.onclick=()=>openNode(x.id,true,btn);rel.append(btn)}
  detail.append(el('h3',copy.related),rel,el('h3',copy.sources));
  const list=el('ul',null,'sources');for(const [href,label]of n.sources){const li=el('li'),a=el('a',label);a.href=href;li.append(a);list.append(li)}detail.append(list);

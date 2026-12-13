@@ -1,5 +1,5 @@
 import {selectEdition, normalizeSearch} from '../locales/editions.js';
-const {locale, copy, graph: {types,nodes,edges}}=selectEdition(document.documentElement.lang);
+const {locale, copy, graph: {types,nodes,edges,people}}=selectEdition(document.documentElement.lang);
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
 const svg=(tag,obj={})=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const[k,v]of Object.entries(obj))e.setAttribute(k,v);return e};
@@ -7,11 +7,25 @@ const surface=$('surface'),scene=$('scene'), detail=$('detail'),query=$('query')
 const narrow=matchMedia('(max-width:760px)'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const data=new Map(nodes.map(n=>[n.id,n]));
 const norm=s=>normalizeSearch(s,locale);
-const found=n=> (category==='all'||category===n.type) && norm(query.value).trim().split(/\s+/).every(w=>norm([n.title,n.aliases,n.year,types[n.type]].join(' ')).includes(w));
-let category='all', selected=null, k=1, left=0, top=0, gesture=null, suppress=0, returnOrigin=null;
-const bounds={w:960,h:390};
-const mobileXY=[[78,74],[241,101],[78,177],[241,198],[78,280],[241,291],[78,377],[241,397],[78,476],[241,487],[78,567]];
-const coords=n=>narrow.matches?mobileXY[nodes.indexOf(n)]:[n.x,n.y];
+const key=s=>norm(s).trim().replace(/\s+/g,' ');
+const peopleByAlias=new Map(people.flatMap(p=>[p.name,...p.aliases].map(name=>[key(name),p])));
+const relatedByPerson=new Map(people.map(p=>[p.id,new Set([p.anchor,...p.related])]));
+const japanNodes=nodes.filter(n=>n.region==='japan');
+const allowedRegion=n=>region==='all'||n.region===region;
+const found=n=>{
+ const name=key(query.value), person=peopleByAlias.get(name);
+ const text=norm([n.title,n.aliases,n.year,types[n.type]].join(' '));
+ return allowedRegion(n)&&(category==='all'||category===n.type)&&(person?relatedByPerson.get(person.id).has(n.id):name.split(' ').every(w=>text.includes(w)));
+};
+let category='all', region='all', selected=null, k=1, left=0, top=0, gesture=null, suppress=0, returnOrigin=null;
+const requestedPerson=people.find(p=>p.id===new URLSearchParams(location.search).get('person'));
+if(requestedPerson)query.value=requestedPerson.name;
+const bounds={w:960,h:510};
+const mobileXY=[[78,74],[241,101],[78,177],[241,198],[78,280],[241,291],[78,377],[241,397],[78,476],[241,487],[78,567],[238,647],[78,657],[160,750]];
+const japanMobileXY=[[88,117],[233,219],[88,321]];
+const coords=n=>region==='japan'&&n.region==='japan'
+ ? (narrow.matches?japanMobileXY[japanNodes.indexOf(n)]:[n.x,190])
+ : (narrow.matches?mobileXY[nodes.indexOf(n)]:[n.x,n.y]);
 const dims=()=>({w:surface.clientWidth,h:surface.clientHeight});
 const base=()=>{const {w,h}=dims();return Math.min(w/bounds.w,h/bounds.h)};
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
@@ -28,16 +42,22 @@ const bands=[];
 for(const [x,label] of [36,279,576,806].map((x,i)=>[x,copy.timeline[i]])){
  const t=svg('text',{x,y:26,fill:'#d9eddd','font-size':15,'font-weight':700});t.textContent=label;pitch.append(t);bands.push(t);
 }
+const japanBand=svg('text',{x:35,y:401,fill:'#d9eddd','font-size':15,'font-weight':700});
+japanBand.textContent=copy.japanTimeline;
+const divider=svg('path',{d:'M26 380H934',stroke:'#95c2a4','stroke-dasharray':'6 6',opacity:'.65'});
+pitch.append(divider,japanBand);
 const lines=edges.map(([a,b])=>{const x=data.get(a),y=data.get(b);const line=svg('line',{x1:x.x,y1:x.y,x2:y.x,y2:y.y,stroke:'#b7d5bf','stroke-width':'1.5'});pitch.append(line);return line});
 scene.append(pitch);
 const cards=new Map(nodes.map(n=>{const b=el('button',null,'dot');b.type='button';b.dataset.type=n.type;b.dataset.id=n.id;b.style.left=n.x+'px';b.style.top=n.y+'px';b.append(el('small',n.year),el('span',n.title));b.onclick=()=>{if(performance.now()>suppress)openNode(n.id,true,b)};b.onfocus=()=>{if(b.matches(':focus-visible')){const r=b.getBoundingClientRect(),s=surface.getBoundingClientRect(); surface.scrollTop=0;surface.scrollLeft=0;if(r.left<s.left||r.right>s.right||r.top<s.top||r.bottom>s.bottom)center(n)}};scene.append(b);return [n.id,b]}));
-const chipButtons=new Map(Object.entries({all:copy.all,...types}).map(([id,name])=>{const b=el('button',name);b.type='button';b.onclick=()=>{category=id;render()};$('categories').append(b);return [id,b]}));
+const chipButtons=new Map(Object.entries({all:copy.all,...types}).map(([id,name])=>{const b=el('button',name);b.type='button';b.onclick=()=>{category=id;updateFilters()};$('categories').append(b);return [id,b]}));
+const regionButtons=new Map(Object.entries(copy.regions).map(([id,name])=>{const b=el('button',name);b.type='button';b.onclick=()=>{region=id;updateFilters(true)};$('regions').append(b);return [id,b]}));
 function render(){
  const visible=nodes.filter(found);const ids=new Set(visible.map(n=>n.id));
  for(const [id,b] of chipButtons)b.setAttribute('aria-pressed',String(id===category));
+ for(const [id,b] of regionButtons)b.setAttribute('aria-pressed',String(id===region));
  for(const [id,b] of cards){b.hidden=!ids.has(id);b.setAttribute('aria-pressed',String(id===selected))}
  for(const [i,e] of edges.entries()){const [a,b]=e;const focus=a===selected||b===selected;lines[i].style.display=(ids.has(a)&&ids.has(b))?'':'none';lines[i].setAttribute('stroke',focus?'#e4fc84':'#b7d5bf');lines[i].setAttribute('stroke-width',focus?'3':'1.5');lines[i].setAttribute('opacity',selected&&!focus?'.52':'1');}
- $('result').textContent=copy.results(visible.length,nodes.length);
+ $('result').textContent=copy.results(visible.length,nodes.filter(allowedRegion).length);
  $('clear').hidden=!query.value;
  $('node-list').replaceChildren(...visible.map(n=>{const li=el('li'),a=el('a',n.title);a.href='#node='+n.id;a.dataset.id=n.id;a.onclick=e=>{e.preventDefault();openNode(n.id,true,a)};li.append(a);return li}));
 }
@@ -62,13 +82,14 @@ function display(){
 }
 function openNode(id,user=false,trigger=null){
  const n=data.get(id);if(!n)return;
+ if(!allowedRegion(n))region='all';
  if(!found(n)){query.value='';category='all'}
  selected=id;if(trigger&&!detail.contains(trigger))returnOrigin={id,list:trigger.closest('#node-list')!==null};else if(!trigger)returnOrigin=null;
  if(user&&location.hash!=='#node='+id)history.pushState(null,'','#node='+id);
- render();display();center(n);
+ render();display();layout();
  if(user){detail.focus({preventScroll:true});if(narrow.matches)detail.scrollIntoView({behavior:reduced.matches?'instant':'smooth',block:'start'})}
 }
-function fromHash(){const hit=location.hash.match(/^#node=([\w-]+)$/);if(hit&&data.has(hit[1]))openNode(hit[1],false);else{selected=null;render();display();fit()}}
+function fromHash(){const hit=location.hash.match(/^#node=([\w-]+)$/);if(hit&&data.has(hit[1]))openNode(hit[1],false);else{selected=null;render();display();layout()}}
 window.addEventListener('hashchange',fromHash);
 document.querySelector('.hero .primary').addEventListener('click',e=>{e.preventDefault();openNode('false-nine',true);if(!narrow.matches)$('map').scrollIntoView({behavior:reduced.matches?'instant':'smooth'});});
 const points=new Map();
@@ -88,20 +109,24 @@ let safari=null;
 surface.addEventListener('gesturestart',e=>{e.preventDefault();const [x,y]=screen(e.clientX,e.clientY);safari={k,wx:(x-left)/k,wy:(y-top)/k}},{passive:false});
 surface.addEventListener('gesturechange',e=>{e.preventDefault();if(points.size<2&&safari){const [x,y]=screen(e.clientX,e.clientY);at(x,y,safari.k*e.scale,safari.wx,safari.wy)}},{passive:false});
 surface.addEventListener('gestureend',e=>{e.preventDefault();safari=null},{passive:false});
-function updateSearch(){render();const n=nodes.find(found);if(query.value.trim()&&n){if(nodes.filter(found).length===1)center(n);else fit()}else if(!query.value.trim())fit()}
+function updateFilters(hideOtherRegion=false){if(hideOtherRegion&&selected&&!allowedRegion(data.get(selected))){selected=null;display()}render();layout(false);const visible=nodes.filter(found);if(query.value.trim()&&visible.length===1)center(visible[0]);}
+function updateSearch(){const u=new URL(location.href);if(u.searchParams.has('person')){u.searchParams.delete('person');history.replaceState(null,'',u)}updateFilters()}
 query.addEventListener('input',e=>{if(!e.isComposing)updateSearch()});query.addEventListener('compositionend',updateSearch);
 $('clear').onclick=()=>{query.value='';updateSearch();query.focus()};query.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing&&query.value){e.preventDefault();$('clear').click()}});
 $('zoom-in').onclick=()=>zoom(1.24);$('zoom-out').onclick=()=>zoom(1/1.24);$('reset-view').onclick=fit;
-function layout(){
- const mobile=narrow.matches;Object.assign(bounds,mobile?{w:320,h:612}:{w:960,h:390});
+function layout(centerSelection=true){
+ const mobile=narrow.matches, onlyJapan=region==='japan';
+ Object.assign(bounds,mobile?{w:320,h:onlyJapan?416:798}:{w:960,h:onlyJapan?390:510});
  scene.style.width=bounds.w+'px';scene.style.height=bounds.h+'px';pitch.setAttribute('viewBox','0 0 '+bounds.w+' '+bounds.h);
- bg.setAttribute('transform',mobile?'translate(0 3) scale(.3333 1.55)':'');
- for(const t of bands)t.style.display=mobile?'none':'';
+ bg.setAttribute('transform',mobile?(onlyJapan?'translate(0 3) scale(.3333 1.05)':'translate(0 3) scale(.3333 1.57)'):'');
+ for(const t of bands)t.style.display=mobile||onlyJapan?'none':'';
+ japanBand.style.display=mobile?'none':'';japanBand.setAttribute('y',onlyJapan?26:401);
+ divider.style.display=mobile||onlyJapan?'none':'';
  for(const n of nodes){const [x,y]=coords(n),b=cards.get(n.id);b.style.left=x+'px';b.style.top=y+'px';}
  for(const [i,[a,b]] of edges.entries()){const [x1,y1]=coords(data.get(a)),[x2,y2]=coords(data.get(b));for(const [key,value] of Object.entries({x1,y1,x2,y2}))lines[i].setAttribute(key,value);}
- $('direction').textContent=mobile?copy.orderMobile:copy.orderDesktop;
- selected?center(data.get(selected)):fit();
+ $('direction').textContent=onlyJapan?copy.japanOrder:copy.worldOrder;
+ centerSelection&&selected&&found(data.get(selected))?center(data.get(selected)):fit();
 }
-narrow.addEventListener('change',layout);
-new ResizeObserver(layout).observe(surface);
+narrow.addEventListener('change',()=>layout());
+new ResizeObserver(()=>layout()).observe(surface);
 layout();fromHash();

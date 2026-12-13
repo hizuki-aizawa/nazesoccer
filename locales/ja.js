@@ -1,5 +1,9 @@
 export default {
   all: 'すべて',
+  regions: {all:'世界全体',japan:'日本'},
+  japanTimeline:'2023・日本の特集',
+  worldOrder:'バルセロナと日本、特集ごとにたどる',
+  japanOrder:'日本の試合・選手・戦術',
   results: (shown, total) => shown ? `${shown}件 / 全${total}件` : '該当する点がありません',
   timeline: ['1992・クラブの前史', '2008・監督就任', '2009・初年度', '2011–12・集大成'],
   diagram: {

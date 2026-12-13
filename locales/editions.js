@@ -1,8 +1,10 @@
 import copyJa from './ja.js';
 import * as barcelonaJa from '../data/barcelona.js';
+import * as japanJa from '../data/japan.js';
+import {people} from '../data/people.js';
 
 const editions = new Map([
-  ['ja', { locale: 'ja', copy: copyJa, graph: barcelonaJa }],
+  ['ja', { locale: 'ja', copy: copyJa, graph: {types:barcelonaJa.types,nodes:[...barcelonaJa.nodes,...japanJa.nodes],edges:[...barcelonaJa.edges,...japanJa.edges],people} }],
 ]);
 
 export function selectEdition(language) {

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="なぜサッカーの人物図鑑。選手や監督から試合と戦術のつながりをたどる。">
+<title>人物図鑑 | なぜサッカー</title>
+<link rel="stylesheet" href="./assets/style.css"><link rel="stylesheet" href="./assets/people.css">
+<script type="module" src="./assets/people.js"></script>
+</head>
+<body>
+<header class="mast"><a class="brand directory-brand" href="./">⚽ なぜサッカー <span lang="en">nazesoccer</span></a><nav aria-label="サイト内リンク"><a href="./#map">マップへ戻る</a></nav></header>
+<main>
+<section class="hero people-hero" aria-labelledby="people-heading"><p class="kicker">選手・監督からたどる</p><h1 id="people-heading">人物図鑑</h1><p>気になる人から、その人が関わった試合や戦術を見つけよう。</p></section>
+<section class="people-section" aria-labelledby="people-search-label">
+<label id="people-search-label" for="people-search">人物を探す</label>
+<div class="query people-query"><input type="search" id="people-search" placeholder="例：メッシ、Messi、みやざわ" autocomplete="off" maxlength="100"><button id="people-clear" type="button" hidden>クリア</button></div>
+<p id="people-status" role="status" aria-live="polite" aria-atomic="true"></p>
+<ul id="people-directory" class="people-directory"></ul>
+<noscript><p>人物を表示するには JavaScript を有効にしてください。</p></noscript>
+</section>
+<footer>なぜサッカー ・ 非公式の学習用プロジェクト</footer>
+</main></body></html>

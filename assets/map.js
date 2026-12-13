@@ -1,6 +1,6 @@
-import {makeJapanCounter, makeTacticBoard} from './japan-counter.js?v=20261213tactics2';
-import {boards} from '../data/tactic-boards.js?v=20261213tactics2';
-import {selectEdition, normalizeSearch} from '../locales/editions.js?v=20261213tactics2';
+import {makeJapanCounter, makeTacticBoard} from './japan-counter.js?v=20261213keeper';
+import {boards} from '../data/tactic-boards.js?v=20261213keeper';
+import {selectEdition, normalizeSearch} from '../locales/editions.js?v=20261213keeper';
 const {locale, copy, graph: {types,nodes,edges,people}}=selectEdition(document.documentElement.lang);
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
@@ -23,11 +23,31 @@ let category='all', region='all', selected=null, k=1, left=0, top=0, gesture=nul
 const requestedPerson=people.find(p=>p.id===new URLSearchParams(location.search).get('person'));
 if(requestedPerson)query.value=requestedPerson.name;
 const bounds={w:960,h:510};
-const mobileXY=[[78,74],[241,101],[78,177],[241,198],[78,280],[241,291],[78,377],[241,397],[78,476],[241,487],[78,567],[238,647],[78,657],[160,750],[160,827]];
-const japanMobileXY=[[88,117],[233,219],[88,321],[233,407]];
-const coords=n=>region==='japan'&&n.region==='japan'
- ? (narrow.matches?japanMobileXY[japanNodes.indexOf(n)]:[n.x,n.id==='spain-beats-press-2024'?284:190])
- : (narrow.matches?mobileXY[nodes.indexOf(n)]:[n.x,n.y]);
+const mobileFixed=new Map([
+ ['barcelona',[78,74]],['la-masia',[241,101]],['messi',[78,177]],['guardiola',[241,198]],
+ ['midfield',[78,280]],['false-nine',[241,291]],['bernabeu-2009',[78,377]],['rome-2009',[241,397]],
+ ['six-trophies',[78,476]],['wembley-2011',[241,487]],['pep-era',[78,567]],
+ ['miyazawa',[238,647]],['japan-spain-2023',[78,657]],['japan-mid-block',[160,750]],['spain-beats-press-2024',[160,827]],
+]);
+const japanMobileFixed=new Map([
+ ['miyazawa',[88,117]],['japan-spain-2023',[233,219]],['japan-mid-block',[88,321]],['spain-beats-press-2024',[233,407]],
+]);
+const japanDesktopFixed=new Map([
+ ['miyazawa',[185,190]],['japan-spain-2023',[485,190]],['japan-mid-block',[785,190]],['spain-beats-press-2024',[850,284]],
+]);
+function expandPositions(fixed, group, grid) {
+ const result=new Map(fixed);
+ let extra=0;
+ for(const {id} of group)if(!result.has(id))result.set(id,grid(extra++));
+ return result;
+}
+const mobile=expandPositions(mobileFixed,nodes,i=>[i%2===0?82:238,914+Math.floor(i/2)*86]);
+const japanMobile=expandPositions(japanMobileFixed,japanNodes,i=>[i%2===0?88:233,495+Math.floor(i/2)*90]);
+const japanDesktop=expandPositions(japanDesktopFixed,japanNodes,i=>[[185,485,785][i%3],365+Math.floor(i/3)*87]);
+const coordMap=()=>region==='japan'
+ ? (narrow.matches?japanMobile:japanDesktop)
+ : (narrow.matches?mobile:null);
+const coords=n=>coordMap()?.get(n.id)??(narrow.matches?mobile.get(n.id):[n.x,n.y]);
 const dims=()=>({w:surface.clientWidth,h:surface.clientHeight});
 const base=()=>{const {w,h}=dims();return Math.min(w/bounds.w,h/bounds.h)};
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
@@ -121,7 +141,10 @@ $('clear').onclick=()=>{query.value='';updateSearch();query.focus()};query.addEv
 $('zoom-in').onclick=()=>zoom(1.24);$('zoom-out').onclick=()=>zoom(1/1.24);$('reset-view').onclick=fit;
 function layout(centerSelection=true){
  const mobile=narrow.matches, onlyJapan=region==='japan';
- Object.assign(bounds,mobile?{w:320,h:onlyJapan?480:875}:{w:960,h:onlyJapan?390:600});
+ const visibleGroup=onlyJapan?japanNodes:nodes;
+ const minH=mobile?(onlyJapan?480:875):(onlyJapan?390:600);
+ const bottom=Math.max(0,...visibleGroup.map(n=>coords(n)[1]))+(mobile?52:50);
+ Object.assign(bounds,{w:mobile?320:960,h:Math.max(minH,bottom)});
  scene.style.width=bounds.w+'px';scene.style.height=bounds.h+'px';pitch.setAttribute('viewBox','0 0 '+bounds.w+' '+bounds.h);
  bg.setAttribute('transform',mobile?(onlyJapan?'translate(0 3) scale(.3333 1.23)':'translate(0 3) scale(.3333 1.57)'):'');
  for(const t of bands)t.style.display=mobile||onlyJapan?'none':'';

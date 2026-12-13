@@ -36,11 +36,11 @@ function elem(tag,text,cls) {
 
 export function makeJapanCounter() { return makeTacticBoard(); }
 
-export function makeTacticBoard({id='japan-counter',name='中央を閉じて速攻',teams='● 日本　▲ スペイン',steps=stepCopy,attack=japan,defence=spain,positions=ballAt,paths=routes,zoneBox=[117,70,126,91],captionText='FIFAの戦術分析をもとにした概念図です。実際の選手位置や特定の得点場面を再現したものではありません。'}={}) {
+export function makeTacticBoard({id='japan-counter',name='中央を閉じて速攻',teams='● 日本　▲ スペイン',steps=stepCopy,attack=japan,defence=spain,positions=ballAt,paths=routes,zoneBox=[117,70,126,91],direction='攻める方向 →',keeperIndex=-1,captionText='FIFAの戦術分析をもとにした概念図です。実際の選手位置や特定の得点場面を再現したものではありません。'}={}) {
  const section=elem('section',null,'japan-counter');
  section.setAttribute('aria-label',name+'の動く図');
  const heading=elem('h3','ピッチで見る：'+name);
- const legend=elem('p',teams+'　⚪ ボール　攻める方向 →','counter-legend');
+ const legend=elem('p',teams+'　⚪ ボール　'+direction,'counter-legend');
  const pitch=svg('svg',{viewBox:'0 0 420 232',role:'img','aria-label':name+'の概念図'});
  const title=svg('title');title.textContent=name+'の'+steps.length+'段階';
  const defs=svg('defs'), marker=svg('marker',{id:id+'-arrow',viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:6,markerHeight:6,orient:'auto'});
@@ -50,7 +50,9 @@ export function makeTacticBoard({id='japan-counter',name='中央を閉じて速�
  const zone=svg('rect',{x:zoneBox[0],y:zoneBox[1],width:zoneBox[2],height:zoneBox[3],rx:8,fill:'#a0e9cc','fill-opacity':'.16',stroke:'#a0e9cc','stroke-dasharray':'4 4'});
  const arrows=svg('g',{fill:'none',stroke:'#f9ec72','stroke-width':3,'stroke-linecap':'round','stroke-dasharray':'6 5','marker-end':'url(#'+id+'-arrow)'});
  pitch.append(title,defs,field,zone,arrows);
- const own=attack[0].map(()=>svg('circle',{r:7,fill:'#4ce2ff',stroke:'#082c3d','stroke-width':2,class:'counter-piece'}));
+ const own=attack[0].map((_,i)=>i===keeperIndex
+  ? svg('polygon',{points:'0,-9 9,0 0,9 -9,0',fill:'#f9ec72',stroke:'#523807','stroke-width':2,class:'counter-piece'})
+  : svg('circle',{r:7,fill:'#4ce2ff',stroke:'#082c3d','stroke-width':2,class:'counter-piece'}));
  const other=defence[0].map(()=>svg('polygon',{points:'0,-8 8,6 -8,6',fill:'#ff947a',stroke:'#542f22','stroke-width':2,class:'counter-piece'}));
  const ball=svg('circle',{r:4.2,fill:'#fff',stroke:'#202426','stroke-width':1.4,class:'counter-piece counter-ball'});
  pitch.append(...other,...own,ball);

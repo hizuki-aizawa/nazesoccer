@@ -1,10 +1,11 @@
 import copyJa from './ja.js?v=20261213p2';
-import * as barcelonaJa from '../data/barcelona.js?v=20261213tactics2';
-import * as japanJa from '../data/japan.js?v=20261213tactics2';
+import * as barcelonaJa from '../data/barcelona.js?v=20261213keeper';
+import * as japanJa from '../data/japan.js?v=20261213keeper';
+import * as worldJa from '../data/world-tactics.js?v=20261213keeper';
 import {people} from '../data/people.js?v=20261213p2';
 
 const editions = new Map([
-  ['ja', { locale: 'ja', copy: copyJa, graph: {types:barcelonaJa.types,nodes:[...barcelonaJa.nodes,...japanJa.nodes],edges:[...barcelonaJa.edges,...japanJa.edges],people} }],
+  ['ja', { locale: 'ja', copy: copyJa, graph: {types:barcelonaJa.types,nodes:[...barcelonaJa.nodes,...japanJa.nodes,...worldJa.nodes],edges:[...barcelonaJa.edges,...japanJa.edges,...worldJa.edges],people} }],
 ]);
 
 export function selectEdition(language) {

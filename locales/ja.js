@@ -1,0 +1,20 @@
+export default {
+  all: 'すべて',
+  results: (shown, total) => shown ? `${shown}件 / 全${total}件` : '該当する点がありません',
+  timeline: ['1992・クラブの前史', '2008・監督就任', '2009・初年度', '2011–12・集大成'],
+  diagram: {
+    alt: '中央の前線の選手が下がる間に、味方が空いた前方へ走る概念図',
+    drop: '① FWが下がる',
+    run: '② 味方が裏へ',
+    direction: '攻撃方向 →',
+    caption: '動きの概念図。実際の試合の位置を再現したものではありません。',
+  },
+  introLabel: 'マップの使い方',
+  introTitle: '気になる点を押してみよう',
+  introBody: '先に「偽9番」を読むと、メッシとバルセロナのつながりがたどれます。',
+  related: 'つながる話',
+  sources: '出典',
+  back: '↑ マップに戻る',
+  orderMobile: '上から下へ年代順',
+  orderDesktop: '左から右へ年代順',
+};

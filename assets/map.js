@@ -1,5 +1,6 @@
-import {makeJapanCounter} from './japan-counter.js?v=20261213tactic';
-import {selectEdition, normalizeSearch} from '../locales/editions.js?v=20261213spain';
+import {makeJapanCounter, makeTacticBoard} from './japan-counter.js?v=20261213tactics2';
+import {boards} from '../data/tactic-boards.js?v=20261213tactics2';
+import {selectEdition, normalizeSearch} from '../locales/editions.js?v=20261213tactics2';
 const {locale, copy, graph: {types,nodes,edges,people}}=selectEdition(document.documentElement.lang);
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
@@ -22,10 +23,10 @@ let category='all', region='all', selected=null, k=1, left=0, top=0, gesture=nul
 const requestedPerson=people.find(p=>p.id===new URLSearchParams(location.search).get('person'));
 if(requestedPerson)query.value=requestedPerson.name;
 const bounds={w:960,h:510};
-const mobileXY=[[78,74],[241,101],[78,177],[241,198],[78,280],[241,291],[78,377],[241,397],[78,476],[241,487],[78,567],[238,647],[78,657],[160,750]];
-const japanMobileXY=[[88,117],[233,219],[88,321]];
+const mobileXY=[[78,74],[241,101],[78,177],[241,198],[78,280],[241,291],[78,377],[241,397],[78,476],[241,487],[78,567],[238,647],[78,657],[160,750],[160,827]];
+const japanMobileXY=[[88,117],[233,219],[88,321],[233,407]];
 const coords=n=>region==='japan'&&n.region==='japan'
- ? (narrow.matches?japanMobileXY[japanNodes.indexOf(n)]:[n.x,190])
+ ? (narrow.matches?japanMobileXY[japanNodes.indexOf(n)]:[n.x,n.id==='spain-beats-press-2024'?284:190])
  : (narrow.matches?mobileXY[nodes.indexOf(n)]:[n.x,n.y]);
 const dims=()=>({w:surface.clientWidth,h:surface.clientHeight});
 const base=()=>{const {w,h}=dims();return Math.min(w/bounds.w,h/bounds.h)};
@@ -62,22 +63,13 @@ function render(){
  $('clear').hidden=!query.value;
  $('node-list').replaceChildren(...visible.map(n=>{const li=el('li'),a=el('a',n.title);a.href='#node='+n.id;a.dataset.id=n.id;a.onclick=e=>{e.preventDefault();openNode(n.id,true,a)};li.append(a);return li}));
 }
-function makeDiagram(){
- const f=el('figure');
- const s=svg('svg',{viewBox:'0 0 280 175',class:'diagram',role:'img','aria-label':copy.diagram.alt});
- s.append(svg('rect',{width:280,height:175,rx:12,fill:'#173d31'}),svg('path',{d:'M11 16H269V160H11ZM140 16V160M239 53H269V124H239Z',fill:'none',stroke:'#a2c1a8'}));
- const mark=svg('marker',{id:'arrow',viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:6,markerHeight:6,orient:'auto-start-reverse'});mark.append(svg('path',{d:'M0 0L10 5L0 10Z',fill:'#d9f476'}));const defs=svg('defs');defs.append(mark);s.append(defs);
- for(const d of ['M201 87Q156 92 114 101','M101 49Q165 31 225 59'])s.append(svg('path',{d,fill:'none',stroke:'#d9f476','stroke-width':3,'marker-end':'url(#arrow)'}));
- const add=(x,y,t)=>{const label=svg('text',{x,y,fill:'#ffffff','text-anchor':'middle','font-size':13,'font-weight':700});label.textContent=t;s.append(label)};
- add(181,119,copy.diagram.drop);add(119,38,copy.diagram.run);add(241,151,copy.diagram.direction);f.append(s,el('figcaption',copy.diagram.caption));return f;
-}
 function display(){
  detail.querySelector('.japan-counter')?.stopCounter();
  const n=data.get(selected);
  if(!n){detail.replaceChildren(el('div',copy.introLabel,'kicker'),el('h2',copy.introTitle),el('p',copy.introBody));return;}
  detail.replaceChildren(el('div',n.year+' ｜ '+types[n.type],'kicker'),el('h2',n.title),el('p',n.intro,'intro'),el('p',n.text));
- if(n.id==='false-nine')detail.append(makeDiagram());
  if(n.id==='japan-mid-block')detail.append(makeJapanCounter());
+ else if(Object.hasOwn(boards,n.id))detail.append(makeTacticBoard(boards[n.id]));
  if(n.analysis?.length){
   const context=el('section',null,'tactic-context');
   context.append(el('h3',n.analysisTitle));
@@ -129,9 +121,9 @@ $('clear').onclick=()=>{query.value='';updateSearch();query.focus()};query.addEv
 $('zoom-in').onclick=()=>zoom(1.24);$('zoom-out').onclick=()=>zoom(1/1.24);$('reset-view').onclick=fit;
 function layout(centerSelection=true){
  const mobile=narrow.matches, onlyJapan=region==='japan';
- Object.assign(bounds,mobile?{w:320,h:onlyJapan?416:798}:{w:960,h:onlyJapan?390:510});
+ Object.assign(bounds,mobile?{w:320,h:onlyJapan?480:875}:{w:960,h:onlyJapan?390:600});
  scene.style.width=bounds.w+'px';scene.style.height=bounds.h+'px';pitch.setAttribute('viewBox','0 0 '+bounds.w+' '+bounds.h);
- bg.setAttribute('transform',mobile?(onlyJapan?'translate(0 3) scale(.3333 1.05)':'translate(0 3) scale(.3333 1.57)'):'');
+ bg.setAttribute('transform',mobile?(onlyJapan?'translate(0 3) scale(.3333 1.23)':'translate(0 3) scale(.3333 1.57)'):'');
  for(const t of bands)t.style.display=mobile||onlyJapan?'none':'';
  japanBand.style.display=mobile?'none':'';japanBand.setAttribute('y',onlyJapan?26:401);
  divider.style.display=mobile||onlyJapan?'none':'';

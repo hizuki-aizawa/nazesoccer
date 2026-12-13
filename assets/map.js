@@ -1,4 +1,4 @@
-import {selectEdition, normalizeSearch} from '../locales/editions.js';
+import {selectEdition, normalizeSearch} from '../locales/editions.js?v=20261213p2';
 const {locale, copy, graph: {types,nodes,edges,people}}=selectEdition(document.documentElement.lang);
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};

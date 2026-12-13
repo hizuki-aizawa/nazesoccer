@@ -1,4 +1,4 @@
-import { selectEdition, normalizeSearch } from '../locales/editions.js';
+import { selectEdition, normalizeSearch } from '../locales/editions.js?v=20261213p2';
 
 const {locale, graph:{people}}=selectEdition(document.documentElement.lang);
 const input=document.getElementById('people-search');
